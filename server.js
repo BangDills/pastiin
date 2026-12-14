@@ -22,6 +22,15 @@ function loadEnv(file) {
 }
 loadEnv(path.join(ROOT, '.env'));
 
+// Di Vercel, nilai yang tidak rahasia (alamat Supabase, kunci publishable, id agen) dibaca dari config/hosted.json
+// supaya hanya ELEVENLABS_API_KEY yang perlu diisi di dashboard. Variabel lingkungan tetap menang.
+if (process.env.VERCEL || process.env.PASTIIN_HOSTED === '1') {
+  try {
+    const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'hosted.json'), 'utf8'));
+    Object.keys(h).forEach((k) => { if (process.env[k] === undefined || process.env[k] === '') process.env[k] = String(h[k]); });
+  } catch (e) { /* tidak ada konfigurasi online */ }
+}
+
 const CFG = {
   port: Number(process.env.PORT || 3000),
   host: process.env.HOST || '127.0.0.1',
@@ -31,7 +40,7 @@ const CFG = {
   ttsModel: process.env.ELEVENLABS_TTS_MODEL || 'eleven_flash_v2_5',
   llm: process.env.ELEVENLABS_LLM || '',
   phoneNumberId: process.env.ELEVENLABS_PHONE_NUMBER_ID || '',
-  dataDir: process.env.DATA_DIR || path.join(ROOT, 'data'),
+  dataDir: process.env.DATA_DIR || (process.env.VERCEL ? '/tmp/pastiin-data' : path.join(ROOT, 'data')),
   shop: process.env.SHOP_NAME || 'Toko Hijab Nusantara',
   agentId: process.env.ELEVENLABS_AGENT_ID || '',
   supabaseUrl: (process.env.SUPABASE_URL || '').replace(/\/$/, ''),
@@ -339,11 +348,12 @@ async function route(req, res) {
   res.end(data);
 }
 
-const server = http.createServer((req, res) => {
-  route(req, res).catch((e) => {
+function handler(req, res) {
+  return route(req, res).catch((e) => {
     send(res, e.status || 500, { error: e.message || 'Kesalahan server' });
   });
-});
+}
+const server = http.createServer(handler);
 
 if (require.main === module) {
   const local = ['127.0.0.1', 'localhost', '::1'].includes(CFG.host);
@@ -356,4 +366,4 @@ if (require.main === module) {
     if (!CFG.apiKey) console.log('Catatan: ELEVENLABS_API_KEY belum diisi. Mode simulasi tetap bisa dicoba.');
   });
 }
-module.exports = { server, CFG, HOSTED };
+module.exports = { server, handler, CFG, HOSTED };

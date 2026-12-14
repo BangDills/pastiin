@@ -57,7 +57,14 @@ Jika `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` diisi, Pastiin berjalan sebag
 - Agen diambil dari `ELEVENLABS_AGENT_ID`. Tombol "Buat agen" dan "Ulangi demo" dimatikan.
 - Server menolak berjalan di alamat publik tanpa Supabase, kecuali `ALLOW_PUBLIC_DEMO=1`.
 
-Langkah pasang:
+Langkah pasang di **Vercel** (gratis, tanpa kartu):
+1. Supabase: SQL Editor, jalankan `db/schema.sql` (aman dijalankan ulang).
+2. Vercel: Add New > Project > impor repo ini, pilih cabang yang berisi kode ini. `vercel.json` sudah berisi pengaturannya; alamat Supabase dan id agen dibaca dari `config/hosted.json`. Isi hanya `ELEVENLABS_API_KEY` di Environment Variables.
+3. Supabase: Authentication > URL Configuration, isi **Site URL** dengan alamat Vercel.
+
+Catatan: paket Hobby Vercel ditujukan untuk pemakaian pribadi/non-komersial. Untuk pilot gratis cukup; saat mulai menagih seller, pindah ke paket berbayar atau hosting lain.
+
+Alternatif di **Render** (bisa meminta kartu):
 1. Supabase: SQL Editor, jalankan `db/schema.sql` (aman dijalankan ulang).
 2. Render: New > Blueprint > pilih repo ini. `render.yaml` sudah berisi pengaturannya. Isi `ELEVENLABS_API_KEY` saat diminta.
 3. Supabase: Authentication > URL Configuration, isi **Site URL** dengan alamat Render (misalnya `https://pastiin.onrender.com`).
