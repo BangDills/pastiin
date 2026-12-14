@@ -55,7 +55,10 @@ create policy "seller kelola pesanannya" on public.orders
 drop policy if exists "seller lihat riwayatnya" on public.order_events;
 create policy "seller lihat riwayatnya" on public.order_events
   for select using (seller_id = auth.uid());
--- Penulisan order_events dan pembaruan dari webhook ElevenLabs dilakukan server dengan service role key,
+drop policy if exists "seller tulis riwayatnya" on public.order_events;
+create policy "seller tulis riwayatnya" on public.order_events
+  for insert with check (seller_id = auth.uid());
+-- Pembaruan dari webhook ElevenLabs dilakukan server dengan service role key,
 -- yang melewati RLS. Kunci itu hanya disimpan di pengaturan hosting, tidak pernah di browser atau di chat.
 
 -- Buat baris seller otomatis saat ada user baru mendaftar.
