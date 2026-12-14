@@ -27,7 +27,7 @@ Setiap percakapan memakai kredit ElevenLabs kamu.
 
 ## Tes otomatis
 
-`npm test` menjalankan 29 pemeriksaan memakai server ElevenLabs tiruan. Tes ini memeriksa logika aplikasi ini (pembuatan agen, sesi, pencatatan hasil, validasi, telepon). Tes ini tidak membuktikan bahwa API ElevenLabs yang asli menerima setiap permintaan, karena itu hanya bisa dicek dengan key sungguhan.
+`npm test` menjalankan 29 pemeriksaan memakai server ElevenLabs tiruan, lalu 17 pemeriksaan versi online memakai Supabase tiruan. Tes ini memeriksa logika aplikasi ini (pembuatan agen, sesi, pencatatan hasil, validasi, telepon). Tes ini tidak membuktikan bahwa API ElevenLabs yang asli menerima setiap permintaan, karena itu hanya bisa dicek dengan key sungguhan.
 
 ## Jika ada yang gagal
 
@@ -48,9 +48,21 @@ Buka **Impor pesanan dari CSV** di halaman demo, pilih file, lalu tekan **Periks
 
 Contoh file: `public/template-pesanan.csv`.
 
-## Database (Supabase, persiapan pilot)
+## Versi online (Supabase + Render)
 
-`db/schema.sql` berisi tabel seller, pesanan, dan riwayat status untuk Supabase, dengan aturan agar setiap seller hanya melihat datanya sendiri. Server di folder ini masih memakai file JSON; pemindahan ke Supabase adalah langkah berikutnya.
+Jika `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` diisi, Pastiin berjalan sebagai aplikasi online:
+
+- Seller masuk dengan link yang dikirim ke email (tanpa kata sandi).
+- Pesanan disimpan di Supabase. Server memakai token login seller untuk setiap permintaan ke database, jadi aturan Row Level Security di `db/schema.sql` memastikan seller hanya melihat dan mengubah pesanannya sendiri.
+- Agen diambil dari `ELEVENLABS_AGENT_ID`. Tombol "Buat agen" dan "Ulangi demo" dimatikan.
+- Server menolak berjalan di alamat publik tanpa Supabase, kecuali `ALLOW_PUBLIC_DEMO=1`.
+
+Langkah pasang:
+1. Supabase: SQL Editor, jalankan `db/schema.sql` (aman dijalankan ulang).
+2. Render: New > Blueprint > pilih repo ini. `render.yaml` sudah berisi pengaturannya. Isi `ELEVENLABS_API_KEY` saat diminta.
+3. Supabase: Authentication > URL Configuration, isi **Site URL** dengan alamat Render (misalnya `https://pastiin.onrender.com`).
+
+Batasan paket gratis: Render tidur setelah 15 menit sepi dan butuh sekitar 1 menit untuk bangun. Pengiriman email bawaan Supabase dibatasi beberapa email per jam, cukup untuk pilot kecil.
 
 ## Telepon ke nomor pembeli (opsional)
 
@@ -70,6 +82,9 @@ Catatan: tool `catat_hasil` berjalan di browser, jadi tidak aktif pada telepon s
 
 - `server.js`: server dan semua pemanggilan ke ElevenLabs
 - `public/index.html`, `public/app.js`: situs dan antarmuka
+- `lib/store.js`: penyimpanan (file JSON atau Supabase) dan pemeriksaan login
+- `public/vendor/`: pustaka login Supabase (supabase-js 2.120.0, lisensi MIT)
+- `render.yaml`: pengaturan hosting Render
 - `lib/csv-import.js`: pembaca CSV dan impor pesanan
 - `db/schema.sql`: skema database Supabase
 - `test/run.js`: tes otomatis dengan server tiruan

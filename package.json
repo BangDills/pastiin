@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "description": "Prototipe agen suara konfirmasi COD berbasis ElevenLabs Agents",
   "private": true,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
-    "test": "node test/run.js"
+    "test": "node test/run.js && node test/hosted.js"
   }
 }

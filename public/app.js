@@ -7,12 +7,16 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 
 let orders = [], status = {}, current = null, live = null, Conversation = null, mode = 'sim';
 let voiceOn = true, waveTimer = null, sdkError = '';
+let sb = null, session = null; // login Supabase (hanya versi online)
 
 async function api(path, opt) {
   opt = opt || {};
-  const r = await fetch(path, { method: opt.method || 'GET', headers: { 'Content-Type': 'application/json' }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const headers = { 'Content-Type': 'application/json' };
+  if (sb) { const s = (await sb.auth.getSession()).data.session; if (s) headers.Authorization = 'Bearer ' + s.access_token; }
+  const r = await fetch(path, { method: opt.method || 'GET', headers, body: opt.body ? JSON.stringify(opt.body) : undefined });
   let j = {};
   try { j = await r.json(); } catch (e) { /* kosong */ }
+  if (r.status === 401 && sb) { session = null; renderLogin(j.error); }
   if (!r.ok) throw new Error(j.error || ('Kesalahan ' + r.status));
   return j;
 }
@@ -93,6 +97,13 @@ async function refresh() { orders = await api('/api/orders'); renderOrders(); }
 function renderBanner() {
   const b = $('banner'); b.textContent = '';
   const text = (t) => b.appendChild(document.createTextNode(t));
+  if (status.hosted && session) {
+    const who = el('p'); who.appendChild(document.createTextNode('Masuk sebagai ' + ((session.user && session.user.email) || 'seller') + '. '));
+    const out = el('button', 'btn small plain', 'Keluar'); out.type = 'button';
+    out.addEventListener('click', async () => { try { await sb.auth.signOut(); } catch (e) { /* abaikan */ } session = null; renderLogin('Kamu sudah keluar.'); });
+    who.appendChild(out); b.appendChild(who);
+    if (!status.keyConfigured || !status.agentId) { text('Agen suara belum diatur di server (ELEVENLABS_API_KEY dan ELEVENLABS_AGENT_ID). Sementara ini panggilan berjalan dalam mode simulasi.'); return; }
+  }
   if (sdkError) { text(sdkError + ' Demo berjalan dalam mode simulasi.'); return; }
   if (!status.keyConfigured) {
     text('Belum tersambung ke ElevenLabs. Isi ELEVENLABS_API_KEY di file .env, lalu jalankan ulang server. Sementara ini demo berjalan dalam mode simulasi (suara browser, jawaban lewat tombol).');
@@ -235,9 +246,49 @@ function startSim(o) {
 
 function start(o) { return mode === 'live' ? startLive(o) : startSim(o); }
 
+/* ---------- login (versi online) ---------- */
+function renderLogin(msg) {
+  const b = $('banner'); b.textContent = '';
+  b.appendChild(el('p', null, msg || 'Masuk untuk melihat dan mengelola pesanan tokomu. Kami kirim link masuk ke email kamu, tanpa kata sandi.'));
+  const f = el('form'); f.style.display = 'flex'; f.style.gap = '8px'; f.style.flexWrap = 'wrap';
+  const inp = el('input'); inp.type = 'email'; inp.required = true; inp.placeholder = 'email@toko.com'; inp.autocomplete = 'email';
+  inp.setAttribute('aria-label', 'Email'); inp.style.flex = '1 1 200px';
+  const btn = el('button', 'btn small', 'Kirim link masuk'); btn.type = 'submit';
+  f.appendChild(inp); f.appendChild(btn); b.appendChild(f);
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); btn.disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email: inp.value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
+    btn.disabled = false;
+    if (error) flash('Gagal mengirim link: ' + error.message);
+    else { b.textContent = ''; b.appendChild(el('p', null, 'Link masuk sudah dikirim ke ' + inp.value.trim() + '. Buka email itu di HP ini, lalu tekan link-nya.')); }
+  });
+  orders = []; renderOrders(); setAuthUi(false);
+}
+function setAuthUi(inside) {
+  const reset = $('reset'); if (reset) reset.hidden = !!status.hosted;
+}
+async function ensureLogin() {
+  if (!status.hosted) return true;
+  if (!sb) {
+    try {
+      if (!window.supabase) {
+        await new Promise((ok, no) => { const t = document.createElement('script'); t.src = '/vendor/supabase-2.120.0.js'; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+      }
+      const { createClient } = window.supabase;
+      sb = createClient(status.supabaseUrl, status.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
+      sb.auth.onAuthStateChange((ev, s) => { const had = !!session; session = s; if (!!s !== had) init(); });
+    } catch (e) { flash('Modul login gagal dimuat dari internet.'); return false; }
+  }
+  session = (await sb.auth.getSession()).data.session;
+  if (!session) { renderLogin(); return false; }
+  setAuthUi(true);
+  return true;
+}
+
 /* ---------- inisialisasi ---------- */
 async function init() {
   try { status = await api('/api/status'); } catch (e) { status = {}; flash('Tidak bisa menghubungi server: ' + e.message); }
+  if (!(await ensureLogin())) return;
   if (status.keyConfigured && status.agentId && !Conversation) {
     try { Conversation = (await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm')).Conversation; }
     catch (e) { sdkError = 'SDK ElevenLabs gagal dimuat dari internet.'; }

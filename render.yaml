@@ -1,0 +1,26 @@
+# Blueprint Render untuk Pastiin (paket gratis). Buat lewat dashboard Render: New > Blueprint > pilih repo ini.
+services:
+  - type: web
+    name: pastiin
+    runtime: node
+    plan: free
+    region: singapore
+    branch: impor-csv
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/status
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPABASE_URL
+        value: https://sblozekdrtxaejpcacci.supabase.co
+      # Kunci publishable memang boleh terlihat publik; keamanan data dijaga Row Level Security.
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_HO4qIzT7dFT9rg5yakL57w_mWAci5f9
+      - key: ELEVENLABS_AGENT_ID
+        value: agent_9901m9th8jv2f9hb6dy8cyh2mk05
+      # Rahasia: diisi sendiri di dashboard Render, tidak pernah ditulis di repo atau di chat.
+      - key: ELEVENLABS_API_KEY
+        sync: false

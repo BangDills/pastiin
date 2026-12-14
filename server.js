@@ -7,6 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { importOrders } = require('./lib/csv-import');
+const { jsonStore, supabaseStore, supabaseAuth } = require('./lib/store');
 
 const ROOT = __dirname;
 
@@ -31,16 +32,18 @@ const CFG = {
   llm: process.env.ELEVENLABS_LLM || '',
   phoneNumberId: process.env.ELEVENLABS_PHONE_NUMBER_ID || '',
   dataDir: process.env.DATA_DIR || path.join(ROOT, 'data'),
-  shop: process.env.SHOP_NAME || 'Toko Hijab Nusantara'
+  shop: process.env.SHOP_NAME || 'Toko Hijab Nusantara',
+  agentId: process.env.ELEVENLABS_AGENT_ID || '',
+  supabaseUrl: (process.env.SUPABASE_URL || '').replace(/\/$/, ''),
+  supabaseKey: process.env.SUPABASE_PUBLISHABLE_KEY || ''
 };
+const HOSTED = !!(CFG.supabaseUrl && CFG.supabaseKey);
 
 const STATUSES = ['menunggu', 'menelepon', 'terkonfirmasi', 'jadwal', 'cek', 'batal'];
 
-/* ---------- penyimpanan sederhana (file JSON) ---------- */
+/* ---------- penyimpanan ---------- */
 fs.mkdirSync(CFG.dataDir, { recursive: true });
-const F_ORDERS = path.join(CFG.dataDir, 'orders.json');
 const F_CONFIG = path.join(CFG.dataDir, 'config.json');
-
 function readJSON(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return fallback; }
 }
@@ -55,10 +58,18 @@ function seedOrders() {
     { id: 'A-1044', nama: 'Rizky Pratama', produk: 'Tone up cream 30gr', harga: 112000, alamat: 'Jl. Pemuda Gg. 4 No. 21, Rawamangun', kota: 'Jakarta Timur', toko: CFG.shop, telepon: '', status: 'menunggu', catatan: '', log: [] }
   ];
 }
-let orders = readJSON(F_ORDERS, null) || seedOrders();
 let config = readJSON(F_CONFIG, {});
-const saveOrders = () => writeJSON(F_ORDERS, orders);
+if (CFG.agentId) config = Object.assign({}, config, { agentId: CFG.agentId });
 const saveConfig = () => writeJSON(F_CONFIG, config);
+
+// Dengan Supabase: data di database dan wajib login. Tanpa Supabase: file JSON lokal, tanpa login.
+const store = HOSTED ? supabaseStore(CFG.supabaseUrl, CFG.supabaseKey) : jsonStore(CFG.dataDir, seedOrders);
+const verifyLogin = HOSTED ? supabaseAuth(CFG.supabaseUrl, CFG.supabaseKey) : null;
+async function userCtx(req) {
+  if (!HOSTED) return { userId: 'lokal', token: '' };
+  const m = String(req.headers.authorization || '').match(/^Bearer\s+(.+)$/i);
+  return verifyLogin(m ? m[1].trim() : '');
+}
 
 /* ---------- pemanggilan ElevenLabs ---------- */
 async function eleven(method, apiPath, body) {
@@ -182,27 +193,18 @@ function dynamicVariables(o) {
     produk: o.produk, harga: rp(o.harga), alamat: o.alamat, kota: o.kota, toko: o.toko || CFG.shop
   };
 }
-function findOrder(id) {
-  const o = orders.find((x) => x.id === id);
-  if (!o) throw httpError(404, 'Pesanan tidak ditemukan');
-  return o;
-}
 const clean = (v, max) => String(v === undefined || v === null ? '' : v).trim().slice(0, max);
 
-function applyResult(o, body, source) {
+function resultPatch(body) {
   const status = clean(body.status, 20);
   if (!['terkonfirmasi', 'jadwal', 'cek', 'batal', 'menunggu'].includes(status)) {
     throw httpError(400, 'Status tidak dikenal: ' + status);
   }
-  o.status = status;
   const parts = [];
   if (body.alasan) parts.push('Alasan: ' + clean(body.alasan, 300));
   if (body.alamat_baru) parts.push('Alamat baru: ' + clean(body.alamat_baru, 300));
   if (body.jadwal_ulang) parts.push('Jadwal: ' + clean(body.jadwal_ulang, 200));
-  o.catatan = parts.join(' | ');
-  o.log.push({ at: new Date().toISOString(), source: clean(source, 20), status });
-  saveOrders();
-  return o;
+  return { status, catatan: parts.join(' | ') };
 }
 
 /* ---------- HTTP ---------- */
@@ -226,76 +228,68 @@ function readBody(req, limit) {
   });
 }
 
-async function route(req, res) {
-  const url = new URL(req.url, 'http://localhost');
-  const p = url.pathname;
-  const m = req.method;
-
-  if (p === '/api/status' && m === 'GET') {
-    return send(res, 200, { keyConfigured: !!CFG.apiKey, agentId: config.agentId || null, phoneConfigured: !!CFG.phoneNumberId, shop: CFG.shop });
-  }
+async function apiRoute(req, res, p, m, ctx) {
   if (p === '/api/setup' && m === 'POST') {
+    if (HOSTED) throw httpError(403, 'Di versi online, agen diatur lewat ELEVENLABS_AGENT_ID di pengaturan hosting.');
     const body = await readBody(req);
     return send(res, 200, await setupAgent(!!body.force));
   }
-  if (p === '/api/orders' && m === 'GET') return send(res, 200, orders);
+  if (p === '/api/me' && m === 'GET') return send(res, 200, { userId: ctx.userId, email: ctx.email || '' });
+  if (p === '/api/orders' && m === 'GET') return send(res, 200, await store.list(ctx));
   if (p === '/api/orders' && m === 'POST') {
     const b = await readBody(req);
     const harga = Number(b.harga);
     const o = {
-      id: 'A-' + (1041 + orders.length + Math.floor(Math.random() * 90)),
+      id: 'M-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 36).toString(36).toUpperCase(),
       nama: clean(b.nama, 80), produk: clean(b.produk, 120), harga, alamat: clean(b.alamat, 200), kota: clean(b.kota, 60),
-      toko: clean(b.toko, 80) || CFG.shop, telepon: clean(b.telepon, 20), status: 'menunggu', catatan: '', log: []
+      toko: clean(b.toko, 80) || CFG.shop, telepon: clean(b.telepon, 20), status: 'menunggu', catatan: ''
     };
     if (!o.nama || !o.produk || !o.alamat || !o.kota || !(harga >= 1000)) throw httpError(400, 'Nama, produk, total (minimal 1000), alamat, dan kota wajib diisi');
     if (o.telepon && !/^\+\d{8,15}$/.test(o.telepon)) throw httpError(400, 'Nomor telepon harus berformat internasional, misalnya +628123456789');
-    while (orders.some((x) => x.id === o.id)) o.id += 'x';
-    orders.push(o); saveOrders();
-    return send(res, 201, o);
+    const [saved] = await store.add(ctx, [o]);
+    return send(res, 201, saved);
   }
   if (p === '/api/orders/import' && m === 'POST') {
     const b = await readBody(req, 2000000);
     if (typeof b.csv !== 'string' || !b.csv.trim()) throw httpError(400, 'Isi file CSV kosong');
-    const r = importOrders(b.csv, { mapping: b.mapping, existingIds: new Set(orders.map((o) => o.id)) });
+    const r = importOrders(b.csv, { mapping: b.mapping, existingIds: await store.ids(ctx) });
     const toko = clean(b.toko, 80) || CFG.shop;
-    if (b.simpan === true && !r.missing.length) {
-      r.orders.forEach((o) => orders.push(Object.assign(o, { toko, status: 'menunggu', catatan: '', log: [] })));
-      saveOrders();
+    const simpan = b.simpan === true && !r.missing.length;
+    if (simpan && r.orders.length) {
+      await store.add(ctx, r.orders.map((o) => Object.assign(o, { toko, status: 'menunggu', catatan: '' })));
     }
     return send(res, 200, {
       headers: r.headers, mapping: r.mapping, missing: r.missing, total: r.total, siap: r.orders.length,
-      duplikat: r.duplicates, galat: r.errors.slice(0, 50), contoh: r.orders.slice(0, 5), disimpan: b.simpan === true && !r.missing.length
+      duplikat: r.duplicates, galat: r.errors.slice(0, 50), contoh: r.orders.slice(0, 5), disimpan: simpan
     });
   }
-  if (p === '/api/orders/reset' && m === 'POST') {
-    orders = seedOrders(); saveOrders();
-    return send(res, 200, orders);
-  }
+  if (p === '/api/orders/reset' && m === 'POST') return send(res, 200, await store.reset(ctx));
 
   let mm;
   if ((mm = p.match(/^\/api\/orders\/([\w-]+)\/session$/)) && m === 'GET') {
-    const o = findOrder(mm[1]);
+    const o = await store.get(ctx, mm[1]);
     if (!config.agentId) throw httpError(409, 'Agen belum dibuat. Jalankan setup agen dulu.');
     const r = await eleven('GET', '/v1/convai/conversation/get-signed-url?agent_id=' + encodeURIComponent(config.agentId));
     if (!r || !r.signed_url) throw httpError(502, 'ElevenLabs tidak mengembalikan signed_url.');
-    o.status = 'menelepon'; saveOrders();
+    await store.update(ctx, o.id, { status: 'menelepon' });
     return send(res, 200, { signedUrl: r.signed_url, dynamicVariables: dynamicVariables(o) });
   }
   if ((mm = p.match(/^\/api\/orders\/([\w-]+)\/result$/)) && m === 'POST') {
-    const o = findOrder(mm[1]);
     const b = await readBody(req);
-    return send(res, 200, applyResult(o, b, clean(b.source, 20) || 'agen'));
+    const patch = resultPatch(b);
+    const source = clean(b.source, 20) || 'agen';
+    return send(res, 200, await store.update(ctx, mm[1], patch, { source, status: patch.status, detail: patch.catatan ? { catatan: patch.catatan } : null }));
   }
   if ((mm = p.match(/^\/api\/orders\/([\w-]+)\/transcript$/)) && m === 'POST') {
-    const o = findOrder(mm[1]);
+    const o = await store.get(ctx, mm[1]);
     const b = await readBody(req);
-    o.transkrip = (Array.isArray(b.lines) ? b.lines : []).slice(0, 80).map((l) => ({ role: clean(l.role, 10), message: clean(l.message, 600) }));
-    if (o.status === 'menelepon') { o.status = 'menunggu'; o.catatan = 'Panggilan selesai tanpa hasil tercatat.'; }
-    saveOrders();
+    const patch = { transkrip: (Array.isArray(b.lines) ? b.lines : []).slice(0, 80).map((l) => ({ role: clean(l.role, 10), message: clean(l.message, 600) })) };
+    if (o.status === 'menelepon') { patch.status = 'menunggu'; patch.catatan = 'Panggilan selesai tanpa hasil tercatat.'; }
+    await store.update(ctx, o.id, patch);
     return send(res, 200, { ok: true });
   }
   if ((mm = p.match(/^\/api\/orders\/([\w-]+)\/phone-call$/)) && m === 'POST') {
-    const o = findOrder(mm[1]);
+    const o = await store.get(ctx, mm[1]);
     if (!CFG.phoneNumberId) throw httpError(409, 'ELEVENLABS_PHONE_NUMBER_ID belum diisi. Telepon nyata butuh nomor Twilio atau SIP yang sudah dihubungkan di ElevenLabs.');
     if (!config.agentId) throw httpError(409, 'Agen belum dibuat. Jalankan setup agen dulu.');
     const b = await readBody(req);
@@ -308,17 +302,32 @@ async function route(req, res) {
       to_number: to,
       conversation_initiation_client_data: { dynamic_variables: dynamicVariables(o) }
     });
-    o.status = 'menelepon'; o.conversationId = (r && r.conversation_id) || ''; o.catatan = 'Telepon nyata dimulai. Tool catat_hasil tidak berjalan di telepon, jadi tandai hasilnya setelah membaca transkrip.';
-    saveOrders();
-    return send(res, 200, { ok: true, conversationId: o.conversationId });
+    const conversationId = (r && r.conversation_id) || '';
+    await store.update(ctx, o.id, { status: 'menelepon', conversationId, catatan: 'Telepon nyata dimulai. Tool catat_hasil tidak berjalan di telepon, jadi tandai hasilnya setelah membaca transkrip.' });
+    return send(res, 200, { ok: true, conversationId });
   }
   if ((mm = p.match(/^\/api\/orders\/([\w-]+)\/conversation$/)) && m === 'GET') {
-    const o = findOrder(mm[1]);
+    const o = await store.get(ctx, mm[1]);
     if (!o.conversationId) throw httpError(404, 'Pesanan ini belum punya percakapan telepon.');
     const r = await eleven('GET', '/v1/convai/conversations/' + encodeURIComponent(o.conversationId));
     const t = Array.isArray(r && r.transcript) ? r.transcript : [];
     return send(res, 200, { status: (r && r.status) || null, lines: t.map((l) => ({ role: clean(l.role, 10), message: clean(l.message, 600) })) });
   }
+  throw httpError(404, 'Tidak ditemukan');
+}
+
+async function route(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  const p = url.pathname;
+  const m = req.method;
+
+  if (p === '/api/status' && m === 'GET') {
+    return send(res, 200, {
+      keyConfigured: !!CFG.apiKey, agentId: config.agentId || null, phoneConfigured: !!CFG.phoneNumberId, shop: CFG.shop,
+      hosted: HOSTED, supabaseUrl: HOSTED ? CFG.supabaseUrl : null, supabaseKey: HOSTED ? CFG.supabaseKey : null
+    });
+  }
+  if (p.startsWith('/api/')) return apiRoute(req, res, p, m, await userCtx(req));
 
   if (m !== 'GET') throw httpError(404, 'Tidak ditemukan');
   const rel = p === '/' ? 'index.html' : p.replace(/^\/+/, '');
@@ -337,9 +346,14 @@ const server = http.createServer((req, res) => {
 });
 
 if (require.main === module) {
+  const local = ['127.0.0.1', 'localhost', '::1'].includes(CFG.host);
+  if (!local && !HOSTED && process.env.ALLOW_PUBLIC_DEMO !== '1') {
+    console.error('Berhenti: server terbuka ke internet tanpa login. Isi SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY, atau set ALLOW_PUBLIC_DEMO=1 untuk demo tanpa data sungguhan.');
+    process.exit(1);
+  }
   server.listen(CFG.port, CFG.host, () => {
     console.log('Pastiin berjalan di http://' + (CFG.host === '127.0.0.1' ? 'localhost' : CFG.host) + ':' + CFG.port);
     if (!CFG.apiKey) console.log('Catatan: ELEVENLABS_API_KEY belum diisi. Mode simulasi tetap bisa dicoba.');
   });
 }
-module.exports = { server, CFG };
+module.exports = { server, CFG, HOSTED };
