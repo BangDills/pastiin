@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pastiin konfirmasi COD</title>
+<meta name="claude:search" content="Situs produk dan demo interaktif untuk Pastiin, agen suara yang menelepon pembeli bayar di tempat (COD) dari toko online Indonesia untuk memastikan pesanan diterima. Ada halaman depan, cara kerja, demo telepon dalam Bahasa Indonesia dengan daftar pesanan bergaya resi kurir, draf harga, dan FAQ. Mirip landing page SaaS untuk voice agent atau bot konfirmasi pesanan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Arah: papan kerja kurir. Label resi termal, pita amber, telepon gelap sebagai satu-satunya blok pekat. */
+:root{
+  --bg:#eef1f3; --paper:#ffffff; --ink:#0c1a24; --muted:#56656f; --line:#d3dade;
+  --amber:#ffb000; --amber-ink:#2a1d00; --teal:#0f766e; --red:#c2392f; --warn:#9a5b00;
+  --night:#0c1a24; --night2:#16303b; --night3:#24343e; --night-ink:#e9eff2;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1218; --paper:#121e27; --ink:#e9eff2; --muted:#93a3ad; --line:#25343f;
+    --amber:#ffbf2e; --amber-ink:#2a1d00; --teal:#3cc3b4; --red:#ef7d72; --warn:#e0a24a;
+    --night:#060c10; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1218; --paper:#121e27; --ink:#e9eff2; --muted:#93a3ad; --line:#25343f;
+  --amber:#ffbf2e; --amber-ink:#2a1d00; --teal:#3cc3b4; --red:#ef7d72; --warn:#e0a24a;
+  --night:#060c10; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.025em;line-height:1.05}
+p{margin:0}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--amber);color:var(--amber-ink);border:2px solid var(--ink);border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.plain{background:transparent;color:var(--ink)}
+.btn.small{padding:6px 12px;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:root[data-theme="dark"] .btn,:root:not([data-theme="light"]) .btn{--shadow:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{border-color:var(--amber);box-shadow:3px 3px 0 var(--amber)}:root:not([data-theme="light"]) .btn.plain{border-color:var(--ink)}}
+
+/* Navigasi */
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.03em;text-decoration:none}
+.logo i{display:flex;gap:2px;align-items:center;height:20px}
+.logo i b{display:block;width:3px;border-radius:2px;background:var(--amber);outline:1px solid var(--ink)}
+.logo i b:nth-child(1){height:8px}.logo i b:nth-child(2){height:18px}.logo i b:nth-child(3){height:12px}.logo i b:nth-child(4){height:16px}
+nav .links{display:flex;gap:20px;margin-left:auto;font-weight:500;font-size:15px}
+nav .links a{text-decoration:none;color:var(--muted)}
+nav .links a:hover{color:var(--ink)}
+@media (max-width:700px){nav .links{display:none}nav .btn{margin-left:auto}}
+
+/* Hero */
+.hero{padding:56px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:center}
+@media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:6px;padding:3px 10px;background:var(--paper)}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);outline:1.5px solid var(--ink)}
+h1{font-size:clamp(42px,7.4vw,86px);font-weight:800;letter-spacing:-.04em;margin:18px 0 18px}
+h1 mark{background:linear-gradient(transparent 62%,var(--amber) 62% 92%,transparent 92%);color:inherit;padding:0 .04em}
+.lead{font-size:19px;color:var(--muted);max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.fine{margin-top:16px;font-size:13.5px;color:var(--muted);font-family:var(--mono)}
+
+/* Telepon */
+.phone{background:var(--night);color:var(--night-ink);border:3px solid var(--ink);border-radius:30px;padding:18px 16px 16px;box-shadow:8px 8px 0 var(--amber)}
+:root[data-theme="dark"] .phone,:root:not([data-theme="light"]) .phone{border-color:var(--line)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .phone{border-color:var(--ink)}}
+.phone .who{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#9fb2bc;font-family:var(--mono)}
+.phone .who b{color:var(--night-ink);font-family:var(--body);font-size:15px}
+.wave{display:flex;align-items:center;justify-content:center;gap:3px;height:56px;margin:12px 0}
+.wave span{display:block;width:4px;height:8px;border-radius:2px;background:var(--amber);opacity:.5}
+.wave.live span,.wave.ambient span{opacity:1;animation:bar 1s ease-in-out infinite;animation-delay:calc(var(--i)*-.09s)}
+@keyframes bar{0%,100%{height:8px}50%{height:calc(14px + var(--h)*1px)}}
+.bub{max-width:90%;padding:9px 13px;border-radius:14px;font-size:14.5px;margin-top:8px;overflow-wrap:anywhere}
+.bub small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+.bub.a{background:var(--night2);border-bottom-left-radius:4px}
+.bub.b{background:var(--night3);border-bottom-right-radius:4px;margin-left:auto}
+.verdict{margin-top:12px;padding-top:10px;border-top:1px dashed #3a4c57;font-family:var(--mono);font-size:13px;color:var(--amber)}
+
+/* Strip masalah */
+.strip{border-block:2px solid var(--ink);background:var(--amber);color:var(--amber-ink);overflow:hidden}
+.strip .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.strip div{padding:18px 20px;font-weight:600;border-right:2px dashed var(--amber-ink)}
+.strip div:last-child{border-right:0}
+.strip small{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-bottom:2px}
+@media (max-width:700px){.strip .wrap{grid-template-columns:minmax(0,1fr)}.strip div{border-right:0;border-bottom:2px dashed var(--amber-ink)}.strip div:last-child{border-bottom:0}}
+
+section.s{padding:72px 0}
+.eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2{font-size:clamp(30px,4.6vw,48px);font-weight:800;margin:10px 0 14px}
+.sec-lead{color:var(--muted);max-width:58ch;font-size:17px}
+
+/* Cara kerja */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+@media (max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:20px;position:relative}
+.step .n{font-family:var(--mono);font-weight:700;font-size:13px;background:var(--ink);color:var(--bg);display:inline-block;padding:2px 8px;border-radius:4px;margin-bottom:12px}
+.step h3{font-size:22px;margin-bottom:8px}
+.step p{color:var(--muted);font-size:15px}
+
+/* Demo */
+.demo{background:color-mix(in srgb,var(--ink) 4%,var(--bg));border-block:1px solid var(--line)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 22px}
+.stat{background:var(--paper);border:1.5px solid var(--ink);border-radius:8px;padding:8px 14px;min-width:120px}
+.stat b{display:block;font-family:var(--mono);font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+@media (max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dgrid .phone{position:sticky;top:76px;min-height:440px}
+@media (max-width:900px){.dgrid .phone{position:static}}
+.resi{position:relative;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px 12px;margin-bottom:16px}
+.resi.on{box-shadow:5px 5px 0 var(--amber)}
+.resi .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--muted)}
+.bar{height:24px;margin:8px 0 10px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px,var(--ink) 13px 14px,transparent 14px 17px)}
+.resi .nm{font-weight:600;font-size:17px}
+.resi .ad{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.cut{position:relative;border-top:2px dashed var(--line);margin:12px -16px 10px}
+.cut::before,.cut::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ink) 4%,var(--bg));border:1.5px solid var(--ink)}
+.cut::before{left:-10px;clip-path:inset(0 0 0 50%)}
+.cut::after{right:-10px;clip-path:inset(0 50% 0 0)}
+.resi .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.resi .cod{font-family:var(--mono);font-size:11px;font-weight:700;border:1.5px solid var(--ink);padding:0 6px;border-radius:3px;margin-right:8px}
+.resi .amt{font-family:var(--mono);font-weight:700;font-size:17px}
+.stamp{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:2px solid currentColor;border-radius:4px;padding:1px 8px;transform:rotate(-2deg);white-space:nowrap}
+.st-menunggu{color:var(--muted)}.st-terkonfirmasi{color:var(--teal)}.st-jadwal{color:var(--warn)}.st-cek{color:var(--warn)}.st-batal{color:var(--red)}
+details.add{margin-top:6px}
+details.add summary{cursor:pointer;font-weight:600;padding:6px 0}
+form{display:grid;gap:10px;margin-top:8px;background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:14px}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){form .row{grid-template-columns:1fr}}
+label{font-size:12.5px;color:var(--muted);display:grid;gap:4px;font-weight:500}
+input[type=text],input[type=number]{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.chat{max-height:300px;overflow:auto;padding-right:4px}
+.empty{color:#9fb2bc;text-align:center;padding:28px 8px;font-size:14.5px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.choices button{background:transparent;color:var(--amber);border:1.5px solid var(--amber);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:14.5px}
+.choices button:hover{background:var(--amber);color:var(--amber-ink)}
+.note{margin-top:18px;font-size:13.5px;color:var(--muted);border-left:3px solid var(--amber);padding-left:12px;max-width:62ch}
+
+/* Fitur */
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:34px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--paper)}
+@media (max-width:760px){.feats{grid-template-columns:minmax(0,1fr)}}
+.feat{padding:22px;border-bottom:1.5px solid var(--line)}
+.feat:nth-child(odd){border-right:1.5px solid var(--line)}
+@media (max-width:760px){.feat:nth-child(odd){border-right:0}}
+.feat h3{font-size:20px;margin-bottom:6px}
+.feat p{color:var(--muted);font-size:15px}
+.feat .k{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:6px}
+
+/* Harga */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:34px}
+@media (max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.plan.hi{box-shadow:6px 6px 0 var(--amber)}
+.plan h3{font-size:22px}
+.plan .pr{font-family:var(--mono);font-weight:700;font-size:26px}
+.plan .pr small{font-size:13px;color:var(--muted);font-weight:500}
+.plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
+
+/* FAQ */
+.faq{margin-top:28px;max-width:760px;border-top:2px solid var(--ink)}
+.faq details{border-bottom:1.5px solid var(--line);padding:14px 2px}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--mono);font-weight:700}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{color:var(--muted);margin-top:8px;max-width:62ch}
+
+footer{border-top:2px solid var(--ink);padding:28px 0 40px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+.phone .btn.plain{color:var(--night-ink);border-color:#3a4c57;box-shadow:none}
+.resi .acts{align-items:center}
+.resi .btn.plain{box-shadow:none}
+#flash[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<nav aria-label="Navigasi utama">
+  <div class="wrap">
+    <a class="logo" href="#atas" id="atas"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Pastiin</a>
+    <div class="links">
+      <a href="#cara-kerja">Cara kerja</a>
+      <a href="#demo">Demo</a>
+      <a href="#harga">Harga</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn small" href="#demo">Coba demo</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Prototipe demo</span>
+      <h1>Pesanan COD yang <mark>pasti diterima.</mark></h1>
+      <p class="lead">Pastiin menelepon pembeli sebelum barang dikirim. Agen suara memastikan alamat benar dan pembeli siap membayar, lalu hasilnya masuk ke daftar pesananmu.</p>
+      <div class="cta">
+        <a class="btn" href="#demo">Coba telepon demo</a>
+        <a class="btn plain" href="#cara-kerja">Lihat cara kerja</a>
+      </div>
+      <p class="fine">Untuk seller Shopee, TikTok Shop, dan toko online lain.</p>
+    </div>
+    <div class="phone" aria-label="Contoh percakapan">
+      <div class="who"><span>Panggilan keluar</span><b>Kak Siti</b><span>00:24</span></div>
+      <div class="wave ambient" aria-hidden="true" id="wave-hero"></div>
+      <div class="bub a"><small>Agen</small>Halo Kak Siti, saya asisten AI dari Toko Hijab Nusantara. Kakak memesan hijab instan seharga Rp89.000 bayar di tempat. Benar?</div>
+      <div class="bub b"><small>Pembeli</small>Ya, benar.</div>
+      <div class="bub a"><small>Agen</small>Barang dikirim ke Jl. Melati No. 12, Jakarta Selatan. Alamatnya sudah benar?</div>
+      <div class="verdict">Hasil: terkonfirmasi</div>
+    </div>
+  </div>
+</header>
+
+<div class="strip" role="list">
+  <div class="wrap">
+    <div role="listitem"><small>Masalah 1</small>Pembeli tidak ada saat kurir datang</div>
+    <div role="listitem"><small>Masalah 2</small>Alamat kurang jelas, paket nyasar</div>
+    <div role="listitem"><small>Masalah 3</small>Pesanan iseng yang ditolak di pintu</div>
+  </div>
+</div>
+
+<section class="s" id="cara-kerja">
+  <div class="wrap">
+    <div class="eyebrow">Cara kerja</div>
+    <h2>Tiga langkah sebelum paket berangkat.</h2>
+    <p class="sec-lead">Seller tidak perlu menelepon satu per satu. Agen mengerjakannya dengan skrip yang sopan dan singkat.</p>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Pesanan COD masuk</h3><p>Seller memasukkan pesanan bayar di tempat: nama pembeli, produk, total, dan alamat.</p></div>
+      <div class="step"><span class="n">02</span><h3>Agen menelepon</h3><p>Agen memperkenalkan diri sebagai asisten AI toko, memastikan pesanan, alamat, dan kesiapan menerima paket.</p></div>
+      <div class="step"><span class="n">03</span><h3>Hasil masuk ke daftar</h3><p>Setiap pesanan ditandai: terkonfirmasi, jadwal ulang, perlu cek alamat, atau dibatalkan.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s demo" id="demo">
+  <div class="wrap">
+    <div class="eyebrow">Demo interaktif</div>
+    <h2>Coba jadi pembelinya.</h2>
+    <p class="sec-lead">Pilih satu pesanan dan tekan Mulai telepon. Jika sudah tersambung ke ElevenLabs, bicaralah lewat mikrofon sebagai pembeli. Jika belum, demo berjalan dalam mode simulasi dengan tombol jawaban.</p>
+
+    <div class="note" id="banner" style="margin-top:18px"></div>
+    <div class="note" id="flash" role="status" hidden style="margin-top:10px"></div>
+
+    <div class="stats" aria-label="Ringkasan status">
+      <div class="stat"><b id="c-terkonfirmasi">0</b><span>Terkonfirmasi</span></div>
+      <div class="stat"><b id="c-jadwal">0</b><span>Jadwal ulang</span></div>
+      <div class="stat"><b id="c-cek">0</b><span>Perlu cek alamat</span></div>
+      <div class="stat"><b id="c-batal">0</b><span>Dibatalkan</span></div>
+      <div class="stat"><b id="c-menunggu">0</b><span>Menunggu telepon</span></div>
+    </div>
+
+    <div class="dgrid">
+      <div>
+        <div id="orders"></div>
+        <details class="add">
+          <summary>Tambah pesanan sendiri</summary>
+          <form id="add">
+            <label for="f-toko">Nama toko<input type="text" id="f-toko" value="Toko Hijab Nusantara" required></label>
+            <div class="row">
+              <label for="f-nama">Nama pembeli<input type="text" id="f-nama" required></label>
+              <label for="f-produk">Produk<input type="text" id="f-produk" required></label>
+            </div>
+            <div class="row">
+              <label for="f-harga">Total bayar (Rp)<input type="number" id="f-harga" min="1000" step="500" required></label>
+              <label for="f-kota">Kota<input type="text" id="f-kota" required></label>
+            </div>
+            <label for="f-alamat">Alamat<input type="text" id="f-alamat" required></label>
+            <label for="f-telepon">Nomor telepon pembeli (opsional, format +628...)<input type="text" id="f-telepon" placeholder="+628123456789"></label>
+            <div class="acts"><button class="btn small" type="submit">Tambah pesanan</button><button class="btn small plain" type="button" id="reset">Ulangi demo</button></div>
+          </form>
+        </details>
+        <details class="add">
+          <summary>Impor pesanan dari CSV</summary>
+          <form id="imp">
+            <label for="i-file">File CSV (dari Google Sheets, form order, atau aplikasi lain)<input type="file" id="i-file" accept=".csv,text/csv,text/plain" required></label>
+            <p class="note" style="margin-top:6px">Wajib ada kolom nama, nomor HP/WA, produk, total, dan alamat. <a href="/template-pesanan.csv" download>Unduh contoh file</a>. Nomor yang disensor (berbintang) dari Shopee atau TikTok Shop tidak bisa ditelepon.</p>
+            <div id="i-map"></div>
+            <div id="i-out" class="note" hidden></div>
+            <div class="acts"><button class="btn small" type="submit">Periksa file</button><button class="btn small plain" type="button" id="i-save" disabled>Simpan pesanan</button></div>
+          </form>
+        </details>
+        <label class="note" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="voice" checked style="accent-color:var(--amber);width:16px;height:16px"> Putar suara (hanya mode simulasi, memakai suara browser). Data pesanan di sini hanya contoh.</label>
+      </div>
+
+      <div class="phone" aria-live="polite">
+        <div class="who"><span>Panggilan keluar</span><b id="callee">Belum ada panggilan</b></div>
+        <div class="wave" aria-hidden="true" id="wave"></div>
+        <div id="call"><p class="empty">Pilih pesanan di kiri, lalu tekan Mulai telepon.</p></div>
+        <div class="acts" id="ctl" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="fitur">
+  <div class="wrap">
+    <div class="eyebrow">Yang disiapkan</div>
+    <h2>Untuk versi sungguhan.</h2>
+    <p class="sec-lead">Demo di atas menunjukkan alurnya. Ini yang dirancang untuk versi yang menelepon sungguhan.</p>
+    <div class="feats">
+      <div class="feat"><div class="k">Suara</div><h3>Bahasa Indonesia yang natural</h3><p>Nada sopan dan jelas, dengan suara dari ElevenLabs Agents.</p></div>
+      <div class="feat"><div class="k">Aturan</div><h3>Jam telepon dan percobaan ulang</h3><p>Seller mengatur kapan agen boleh menelepon dan berapa kali mencoba lagi jika tidak diangkat.</p></div>
+      <div class="feat"><div class="k">Laporan</div><h3>Alasan di balik setiap hasil</h3><p>Pembatalan dan alamat salah dicatat, supaya seller tahu pola masalahnya.</p></div>
+      <div class="feat"><div class="k">Transparan</div><h3>Agen menyebut dirinya AI</h3><p>Setiap panggilan dibuka dengan perkenalan sebagai asisten AI dari toko.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s demo" id="harga">
+  <div class="wrap">
+    <div class="eyebrow">Draf harga</div>
+    <h2>Bayar sesuai pemakaian toko.</h2>
+    <p class="sec-lead">Angka di bawah adalah contoh awal dan akan diuji dengan seller sebelum ditetapkan.</p>
+    <div class="plans">
+      <div class="plan"><h3>Coba</h3><div class="pr">Gratis</div><ul><li>20 panggilan per bulan</li><li>Satu toko</li><li>Hasil di daftar pesanan</li></ul></div>
+      <div class="plan hi"><h3>Toko</h3><div class="pr">Rp149.000<small> /bulan</small></div><ul><li>300 panggilan per bulan</li><li>Atur jam telepon dan percobaan ulang</li><li>Laporan alasan pembatalan</li></ul></div>
+      <div class="plan"><h3>Skala</h3><div class="pr">Hubungi kami</div><ul><li>Volume besar dan banyak toko</li><li>Skrip percakapan khusus</li><li>Dukungan prioritas</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="faq">
+  <div class="wrap">
+    <div class="eyebrow">FAQ</div>
+    <h2>Pertanyaan yang sering muncul.</h2>
+    <div class="faq">
+      <details><summary>Apakah percakapannya nyata?</summary><p>Percakapan lewat mikrofon browser dengan agen ElevenLabs sudah nyata di versi ini. Telepon ke nomor pembeli bersifat opsional dan butuh nomor Twilio atau SIP yang dihubungkan ke ElevenLabs.</p></details>
+      <details><summary>Apakah pembeli tahu yang menelepon adalah AI?</summary><p>Ya. Agen selalu memperkenalkan diri sebagai asisten AI dari toko di awal panggilan.</p></details>
+      <details><summary>Apa yang terjadi kalau pembeli tidak mengangkat?</summary><p>Rencananya agen mencoba lagi sesuai aturan yang diatur seller, lalu menandai pesanan jika tetap tidak terjawab.</p></details>
+      <details><summary>Data apa yang dipakai?</summary><p>Hanya data pesanan yang dibutuhkan untuk konfirmasi: nama, produk, total, dan alamat.</p></details>
+      <details><summary>Apakah nama Pastiin sudah final?</summary><p>Belum. Nama ini sementara selama prototipe.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Pastiin, prototipe konfirmasi COD. Nama dan harga bersifat sementara.</span>
+    <span>Data pesanan pada demo hanyalah contoh.</span>
+  </div>
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
