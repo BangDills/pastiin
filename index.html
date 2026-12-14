@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portofolio vibecoder</title>
+<meta name="claude:search" content="Landing page portofolio vibecoder yang dinavigasi lewat kolom prompt di bawah layar, seperti mengobrol dengan AI. Hero menampilkan tumpukan versi aplikasi dari v1 wireframe sampai v14 yang rapi, setiap bagian diberi catatan prompt yang membuatnya, daftar proyek dengan pratinjau mengikuti kursor, dan log sesi kerja. Putih dengan blok biru kobalt dan aksen merah muda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0f1a);--ink:light-dark(#111216,#eef0fa);--soft:light-dark(#62656f,#9a9fb8);
+--line:light-dark(#e6e6ea,#24263a);--blue:#2340ff;--pink:#ff8fb4;--card:light-dark(#fff,#161829);--tint:light-dark(#f3f4fb,#141628);
+--mono:"Geist Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.02;margin:0;letter-spacing:-.035em}
+a{color:inherit}
+.band{padding-block:clamp(56px,8vw,120px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* top */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px max(5vw,16px);font-size:15px}
+.top b{font-weight:600;display:flex;gap:10px;align-items:center}
+.top b svg{width:22px;height:22px}
+.top span{color:var(--soft);display:flex;gap:8px;align-items:center}
+.top span i{width:8px;height:8px;border-radius:50%;background:#22b35e}
+
+/* hero */
+.hero{padding-top:clamp(20px,3vw,40px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:stretch}
+.hero h1{font-size:clamp(42px,6.4vw,88px)}
+.hero h1 .w{display:inline-block}
+.hero h1 .w.hot{background:var(--pink);color:#111216;border-radius:6px}
+.lede{font-size:18px;color:var(--soft);max-width:30em;margin:26px 0 0}
+.meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
+.meta div{font-size:14px;color:var(--soft)}.meta b{display:block;font-size:22px;color:var(--ink);font-weight:600;letter-spacing:-.02em}
+.board{background:var(--blue);border-radius:28px;position:relative;min-height:clamp(420px,46vw,560px);overflow:hidden;cursor:pointer}
+.board .grid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) 1.2px,transparent 1.2px);background-size:22px 22px}
+.board .hint{position:absolute;left:22px;bottom:18px;color:#fff;font:13px var(--mono);opacity:.8}
+.ver{position:absolute;left:50%;top:46%;width:min(300px,66%);translate:-50% -50%;border-radius:16px;padding:16px;box-shadow:0 30px 60px -24px rgba(0,0,40,.55);transform-origin:50% 90%}
+.ver .tag{position:absolute;top:-30px;left:0;font:13px var(--mono);color:#fff;white-space:nowrap}
+.ver .tag em{font-style:normal;opacity:.7}
+/* v1 wireframe */
+.v1{background:#fff;border:2px dashed #aab;color:#556;font-family:"Times New Roman",serif}
+.v1 .r{height:18px;border:1px solid #bbc;margin:8px 0;background:repeating-linear-gradient(45deg,#f2f2f6 0 6px,#fff 6px 12px)}
+/* v4 */
+.v4{background:#fff7d6;font-family:Arial,sans-serif;color:#333}
+.v4 h4{margin:0 0 8px;color:#c0392b;font-size:20px}
+.v4 .r{background:#fff;border:1px solid #e6c862;padding:5px 8px;margin:5px 0;font-size:13px}
+.v4 .r:nth-child(odd){margin-left:10px}
+/* v9 */
+.v9{background:#fff;color:#222;font-size:14px}
+.v9 h4{margin:0 0 10px;font-size:16px}
+.v9 .r{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eee}
+.v9 .r i{width:14px;height:14px;border:2px solid #999;border-radius:3px}
+/* v14 */
+.v14{background:var(--card);color:var(--ink);font-size:14px}
+.v14 .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.v14 h4{margin:0;font-size:18px;letter-spacing:-.02em}
+.v14 small{color:var(--soft);font-size:13px}
+.v14 .r{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--tint);margin-bottom:6px}
+.v14 .r i{width:20px;height:20px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.v14 .r.on i{background:var(--blue);border-color:var(--blue)}
+.v14 .r.on i::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.v14 .r em{margin-left:auto;font-style:normal;color:var(--soft);font-size:13px}
+.v14 .wk{display:flex;gap:4px;margin-top:10px}.v14 .wk b{flex:1;height:24px;border-radius:5px;background:var(--tint)}.v14 .wk b.f{background:var(--pink)}
+
+/* margin prompt */
+.ask-note{font:14px/1.5 var(--mono);color:var(--soft);display:flex;gap:10px;align-items:flex-start;margin-bottom:22px;max-width:44em}
+.ask-note::before{content:"›";color:var(--blue);font-weight:500}
+.ask-note q{quotes:none;color:var(--ink)}
+.sec-h{font-size:clamp(34px,4.6vw,60px);max-width:14em;margin-bottom:clamp(32px,4vw,56px)}
+.note{font-size:13px;color:var(--soft);margin:-28px 0 28px}
+
+/* projects */
+.plist{border-top:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:24px;align-items:center;padding:28px 0;border-bottom:1px solid var(--line);text-decoration:none;position:relative}
+.prow h3{font-size:clamp(28px,3.4vw,44px);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.prow:hover h3{transform:translateX(12px)}
+.prow .pq{font:14px/1.5 var(--mono);color:var(--soft)}
+.prow .pq b{display:block;font:500 13px Geist;color:var(--ink);margin-bottom:4px}
+.prow .st{text-align:right;font-size:14px;color:var(--soft);white-space:nowrap}
+.prow .st b{display:block;color:var(--ink);font-size:18px}
+.prow .mini{display:none}
+.float{position:fixed;left:0;top:0;width:320px;aspect-ratio:4/3;border-radius:16px;pointer-events:none;z-index:4;opacity:0;scale:.6;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,40,.4)}
+.float svg,.mini svg{width:100%;height:100%;display:block}
+
+/* log */
+.log{background:var(--tint)}
+.ses{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,80px)}
+.clock{position:sticky;top:40px;align-self:start}
+.clock .t{font:500 clamp(56px,8vw,112px)/1 var(--mono);letter-spacing:-.04em;color:var(--blue)}
+.clock p{color:var(--soft);margin:12px 0 0}
+.prog{height:6px;border-radius:3px;background:var(--line);margin-top:24px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.ent{padding:28px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px}
+.ent time{font:14px var(--mono);color:var(--soft);padding-top:5px}
+.ent h3{font-size:24px;margin-bottom:6px;letter-spacing:-.02em}
+.ent p{margin:0;color:var(--soft)}
+.ent code{font:13px var(--mono);background:var(--bg);padding:2px 6px;border-radius:5px;color:var(--ink)}
+
+/* tools */
+.tools p{font-size:clamp(26px,3.6vw,46px);line-height:1.3;letter-spacing:-.025em;font-weight:500;margin:0;max-width:24em}
+.tools .t{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:0 .4em;line-height:1.25;transition:background .3s,color .3s,border-color .3s}
+.tools .t:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.tools .soft{color:var(--soft)}
+
+/* contact */
+.contact{background:var(--blue);color:#fff;padding-bottom:160px}
+.contact h2{font-size:clamp(40px,6.4vw,88px);max-width:11em}
+.compose{margin-top:44px;background:#fff;color:#111216;border-radius:22px;padding:18px;max-width:760px}
+.compose textarea{width:100%;border:0;resize:vertical;min-height:110px;font:17px/1.5 Geist,sans-serif;outline:0;background:transparent;color:inherit}
+.compose .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.compose .row span{font-size:14px;color:#62656f}
+.send{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:#111216;color:#fff;text-decoration:none;font-weight:500}
+.socials{display:flex;gap:28px;flex-wrap:wrap;margin-top:36px;font-size:16px}
+.socials a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+
+/* prompt bar nav */
+.dock{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;z-index:10;width:min(620px,calc(100% - 24px))}
+.dock form{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 18px 40px -16px rgba(0,0,40,.35)}
+.dock input{flex:1;border:0;outline:0;background:transparent;font:16px Geist,sans-serif;color:var(--ink);min-height:44px}
+.dock button{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none}
+.dock button svg{width:18px;height:18px}
+.chips{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.chips button{width:auto;height:auto;min-height:36px;padding:0 14px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);font:14px Geist,sans-serif}
+.reply{position:absolute;bottom:calc(100% + 54px);left:0;right:0;margin:auto;width:fit-content;max-width:100%;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:16px 16px 16px 4px;font-size:14px;opacity:0;pointer-events:none}
+footer{padding:28px max(5vw,16px) 110px;font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media(max-width:900px){.hero .wrap,.ses{grid-template-columns:minmax(0,1fr)}.clock{position:static}
+ .prow{grid-template-columns:minmax(0,1fr)}.prow .st{text-align:left}.prow .mini{display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden}.float{display:none}}
+@media(max-width:560px){.chips{display:none}.top span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><b><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="7" fill="#2340ff"/><path d="M7 9l3 3-3 3M12 15h5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Raka Pratama</b><span><i></i>Terbuka untuk proyek baru</span></div>
+
+<header class="band hero"><div class="wrap">
+  <div>
+    <div class="ask-note"><span>prompt: <q>perkenalkan dirimu dalam satu kalimat</q></span></div>
+    <h1 id="hl">Saya membangun aplikasi dengan mengobrol, lalu terus mengulang sampai terasa benar.</h1>
+    <p class="lede">Vibecoder. Ide di pagi hari, link yang bisa dicoba sore harinya. AI yang menulis sebagian besar kode, saya yang menentukan arah, rasa, dan kapan harus berhenti.</p>
+    <div class="meta"><div><b>14 versi</b>rata-rata per proyek</div><div><b>3–7 hari</b>ide ke rilis</div><div><b>Jakarta</b>kerja remote</div></div>
+  </div>
+  <div class="board" id="bd" role="button" tabindex="0" aria-label="Kocok tumpukan versi">
+    <div class="grid"></div>
+    <div class="ver v1"><div class="tag">v1 <em>“bikin habit tracker”</em></div><b>Habit Tracker</b><div class="r"></div><div class="r"></div><div class="r"></div><div class="r"></div></div>
+    <div class="ver v4"><div class="tag">v4 <em>“kasih warna dong”</em></div><h4>MY HABITS!!</h4><div class="r">☐ Minum air</div><div class="r">☐ Jalan pagi</div><div class="r">☐ Baca buku</div><div class="r">☐ Tidur cepat</div></div>
+    <div class="ver v9"><div class="tag">v9 <em>“lebih tenang, kurangi warna”</em></div><h4>Hari ini</h4><div class="r"><i></i>Minum air 2L</div><div class="r"><i></i>Jalan pagi</div><div class="r"><i></i>Baca 20 menit</div><div class="r"><i></i>Tidur sebelum 23.00</div></div>
+    <div class="ver v14"><div class="tag">v14 <em>“oke, kirim”</em></div><div class="hd"><h4>Hari ini</h4><small>3 dari 4</small></div><div class="r on"><i></i>Minum air 2L<em>12 hr</em></div><div class="r on"><i></i>Jalan pagi<em>5 hr</em></div><div class="r on"><i></i>Baca 20 menit<em>9 hr</em></div><div class="r"><i></i>Tidur sebelum 23.00<em>2 hr</em></div><div class="wk"><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b class="f"></b><b class="f"></b><b></b></div></div>
+    <div class="hint">klik untuk mengocok versi</div>
+  </div>
+</div></header>
+
+<section class="band" id="proyek"><div class="wrap">
+  <div class="ask-note"><span>prompt: <q>tampilkan yang sudah benar-benar dipakai orang</q></span></div>
+  <h2 class="sec-h">Proyek yang sudah dikirim</h2>
+  <p class="note">Contoh konten: ganti nama, prompt, dan angka dengan proyekmu sendiri.</p>
+  <div class="plist" id="pl"></div>
+</div></section>
+<div class="float" id="fl"></div>
+
+<section class="band log" id="alur"><div class="wrap">
+  <div class="ask-note"><span>prompt: <q>gimana sih kamu kerja sehari?</q></span></div>
+  <h2 class="sec-h">Satu hari sesi vibecoding</h2>
+  <div class="ses">
+    <div class="clock"><div class="t" id="ck">09:00</div><p>Contoh hari kerja pada proyek baru.</p><div class="prog"><i id="pg"></i></div></div>
+    <div id="lg"></div>
+  </div>
+</div></section>
+
+<section class="band tools" id="alat"><div class="wrap">
+  <div class="ask-note"><span>prompt: <q>pakai apa aja?</q></span></div>
+  <p>Ngobrol arsitektur dengan <span class="t">Claude</span>, menulis di <span class="t">Cursor</span>, draft UI di <span class="t">v0</span>. Kerangka <span class="t">Next.js</span>, data di <span class="t">Supabase</span>, rilis ke <span class="t">Vercel</span>. <span class="soft">Dan</span> <span class="t">GSAP</span> <span class="soft">kalau sesuatu perlu sedikit bergerak, seperti halaman ini.</span></p>
+</div></section>
+
+<section class="band contact" id="kontak"><div class="wrap">
+  <h2>Ceritakan idemu. Anggap saja ini prompt pertama.</h2>
+  <div class="compose">
+    <textarea id="msg" aria-label="Pesan untuk Raka" placeholder="Saya mau bikin aplikasi untuk…"></textarea>
+    <div class="row"><span>Terkirim ke halo@contoh.com</span><a class="send" id="snd" href="mailto:halo@contoh.com">Kirim prompt ↵</a></div>
+  </div>
+  <div class="socials"><a href="https://github.com">GitHub ↗</a><a href="https://x.com">X ↗</a><a href="https://linkedin.com">LinkedIn ↗</a></div>
+</div></section>
+<footer><div class="wrap"><span>© 2026 Raka Pratama</span><span>Halaman ini juga dibuat lewat prompt.</span></div></footer>
+
+<div class="dock">
+  <div class="reply" id="rp"></div>
+  <div class="chips"><button data-go="proyek">Proyek</button><button data-go="alur">Cara kerja</button><button data-go="alat">Alat</button><button data-go="kontak">Kontak</button></div>
+  <form id="fm"><input id="q" autocomplete="off" aria-label="Tanya atau navigasi" placeholder="Tanya apa saja… misal “lihat proyek”"><button aria-label="Kirim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const G=window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* project art */
+const shot=(bg,body)=>`<svg viewBox="0 0 320 240"><rect width="320" height="240" fill="${bg}"/>${body}</svg>`;
+const proj=[
+ {t:'Dompetku',p:'“foto struk, langsung masuk ke kategori pengeluaran”',v:'22 versi',d:'6 hari',g:shot('#2340ff','<rect x="40" y="30" width="240" height="180" rx="16" fill="#fff"/><rect x="60" y="52" width="90" height="12" rx="6" fill="#111216"/>'+[60,90,48,110,72,130,96].map((h,i)=>`<rect x="${62+i*30}" y="${190-h}" width="20" height="${h}" rx="5" fill="${i==5?'#ff8fb4':'#dfe3ff'}"/>`).join(''))},
+ {t:'Kelas Kecil',p:'“guru les cukup kirim satu link untuk jadwal + bayar”',v:'15 versi',d:'4 hari',g:shot('#ff8fb4','<rect x="90" y="20" width="140" height="200" rx="20" fill="#fff"/><circle cx="122" cy="56" r="14" fill="#2340ff"/><rect x="144" y="48" width="64" height="8" rx="4" fill="#111216"/><rect x="144" y="62" width="40" height="6" rx="3" fill="#c9cbd6"/><rect x="106" y="92" width="108" height="50" rx="10" fill="#f3f4fb"/><rect x="106" y="152" width="108" height="34" rx="17" fill="#111216"/>')},
+ {t:'Papan Kanban Tim',p:'“ringkas progres minggu ini jadi tiga kalimat”',v:'11 versi',d:'3 hari',g:shot('#111216',[0,1,2].map(i=>`<rect x="${30+i*90}" y="40" width="80" height="160" rx="12" fill="#1f2133"/><rect x="${40+i*90}" y="52" width="40" height="8" rx="4" fill="#fff"/>`+[0,1,2].slice(0,3-i).map(j=>`<rect x="${40+i*90}" y="${72+j*40}" width="60" height="30" rx="6" fill="${(i+j)%2?'#2340ff':'#ff8fb4'}"/>`).join('')).join(''))},
+ {t:'Prompt CLI',p:'“simpan dan beri versi untuk prompt yang sering saya pakai”',v:'9 versi',d:'2 hari',g:shot('#f3f4fb','<rect x="30" y="40" width="260" height="160" rx="14" fill="#111216"/><circle cx="50" cy="58" r="5" fill="#ff8fb4"/><circle cx="66" cy="58" r="5" fill="#444"/><rect x="48" y="84" width="16" height="8" rx="2" fill="#2340ff"/><rect x="72" y="84" width="140" height="8" rx="4" fill="#fff"/><rect x="48" y="104" width="180" height="8" rx="4" fill="#555"/><rect x="48" y="124" width="120" height="8" rx="4" fill="#555"/><rect x="48" y="150" width="10" height="16" fill="#fff"/>')}
+];
+$('#pl').innerHTML=proj.map((p,i)=>`<a class="prow" href="#kontak" data-i="${i}"><h3>${p.t}</h3><div class="pq"><b>Prompt pertama</b>${p.p}</div><div class="st"><b>${p.v}</b>${p.d}</div><div class="mini">${p.g}</div></a>`).join('');
+
+/* session log */
+const log=[
+ ['09:00','Tulis brief, bukan fitur','Siapa penggunanya, masalah apa yang hilang kalau ini ada. Satu halaman, lalu jadi <code>CLAUDE.md</code> proyek.'],
+ ['10:30','v1 jalan, jelek, tapi jalan','Prototipe pertama untuk mengetes alur, bukan tampilan. Dicoba sendiri sampai terasa yang janggal.'],
+ ['13:00','Prompt ulang, berkali-kali','Iterasi kecil: satu perubahan per prompt, commit tiap versi supaya gampang mundur.'],
+ ['15:30','Turun tangan ke kode','Auth, data, dan pembayaran dibaca baris per baris. Yang meragukan ditulis ulang manual.'],
+ ['17:45','Kirim ke lima orang','Deploy ke Vercel, kirim link, catat di mana mereka bingung. Besok mulai dari situ.']
+];
+$('#lg').innerHTML=log.map(l=>`<div class="ent" data-t="${l[0]}"><time>${l[0]}</time><div><h3>${l[1]}</h3><p>${l[2]}</p></div></div>`).join('');
+
+/* prompt bar nav */
+const routes=[[/proyek|project|karya|portfolio|kerjaan/,'proyek','Ini proyek yang sudah dikirim ↓'],[/kontak|hire|email|ngobrol|halo|kerja ?sama|harga/,'kontak','Yuk, ceritakan idemu ↓'],[/cara|alur|proses|kerja|hari|workflow/,'alur','Begini satu hari sesi saya ↓'],[/alat|tool|stack|pakai/,'alat','Ini alat yang saya pakai ↓'],[/siapa|kamu|about|tentang/,'top','Hai! Saya Raka, vibecoder ↑']];
+const rp=$('#rp');let rt;
+const say=t=>{rp.textContent=t;G?gsap.fromTo(rp,{opacity:0,y:10},{opacity:1,y:0,duration:.35,ease:'back.out(2)'}):rp.style.opacity=1;clearTimeout(rt);rt=setTimeout(()=>G?gsap.to(rp,{opacity:0,duration:.3}):rp.style.opacity=0,2600)};
+const go=id=>{const el=id=='top'?document.body:document.getElementById(id);el.scrollIntoView({behavior:G?'smooth':'auto'})};
+$('#fm').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.toLowerCase().trim();if(!v)return;const r=routes.find(x=>x[0].test(v));if(r){say(r[2]);go(r[1])}else say('Belum paham “'+$('#q').value.slice(0,30)+'”. Coba: proyek, cara kerja, alat, kontak.');$('#q').value=''});
+$$('.chips button').forEach(b=>b.addEventListener('click',()=>{const r=routes.find(x=>x[1]==b.dataset.go);say(r[2]);go(r[1])}));
+
+/* compose mail */
+$('#msg').addEventListener('input',e=>$('#snd').href='mailto:halo@contoh.com?subject=Ide%20proyek&body='+encodeURIComponent(e.target.value));
+
+/* version stack */
+const vers=$$('.ver');let order=[0,1,2,3];
+const lay=[{x:-34,y:44,r:-9},{x:30,y:24,r:7},{x:-14,y:0,r:-3},{x:8,y:-22,r:2}];
+const place=(d)=>order.forEach((v,i)=>{const L=lay[i],el=vers[v];el.style.zIndex=i;G?gsap.to(el,{x:L.x,y:L.y,rotation:L.r,duration:d??.7,ease:'power3.out'}):el.style.transform=`translate(${L.x}px,${L.y}px) rotate(${L.r}deg)`});
+const shuffle=()=>{const top=order.pop();order.unshift(top);if(G){const el=vers[top];gsap.timeline().to(el,{y:-260,rotation:-14,duration:.35,ease:'power2.in'}).add(()=>place(.6)).fromTo(el,{y:-260},{y:lay[0].y,duration:.6,ease:'power3.out'},'<')}else place()};
+$('#bd').addEventListener('click',shuffle);$('#bd').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();shuffle()}});
+
+if(!G){place()}
+else{
+ gsap.registerPlugin(ScrollTrigger);
+ /* headline streams in like tokens */
+ const hl=$('#hl');hl.innerHTML=hl.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');
+ const ws=$$('#hl .w');
+ gsap.from(ws,{opacity:0,y:'0.3em',duration:.25,stagger:.07,ease:'power2.out'});
+ ws.forEach((w,i)=>{gsap.delayedCall(i*.07,()=>w.classList.add('hot'));gsap.delayedCall(i*.07+.22,()=>w.classList.remove('hot'))});
+ gsap.from('.lede,.meta,.hero .ask-note',{opacity:0,y:16,duration:.7,stagger:.12,delay:.9,ease:'power2.out'});
+
+ /* deal the version cards */
+ vers.forEach(v=>gsap.set(v,{x:0,y:400,rotation:0}));
+ gsap.to({},{delay:.4,duration:0,onComplete:()=>order.forEach((v,i)=>{const L=lay[i];vers[v].style.zIndex=i;gsap.to(vers[v],{x:L.x,y:L.y,rotation:L.r,duration:.9,delay:i*.18,ease:'back.out(1.3)'})})});
+ /* fan out on scroll */
+ ScrollTrigger.create({trigger:'.hero',start:'top top',end:'bottom top',scrub:.5,onUpdate:s=>order.forEach((v,i)=>gsap.set(vers[v],{xPercent:(i-1.5)*s.progress*28}))});
+
+ /* cursor-follow preview */
+ const fl=$('#fl'),fx=gsap.quickTo(fl,'x',{duration:.5,ease:'power3'}),fy=gsap.quickTo(fl,'y',{duration:.5,ease:'power3'});
+ $$('.prow').forEach(r=>{
+  r.addEventListener('pointerenter',()=>{fl.innerHTML=proj[r.dataset.i].g;gsap.to(fl,{opacity:1,scale:1,rotation:gsap.utils.random(-6,6),duration:.4,ease:'back.out(1.6)'})});
+  r.addEventListener('pointerleave',()=>gsap.to(fl,{opacity:0,scale:.6,duration:.3}));
+ });
+ addEventListener('pointermove',e=>{fx(e.clientX+24);fy(e.clientY-120)});
+
+ $$('.prow').forEach(r=>gsap.from(r,{opacity:.2,y:30,duration:.8,ease:'power3.out',scrollTrigger:{trigger:r,start:'top 92%'}}));
+ $$('.sec-h').forEach(h=>gsap.from(h,{y:40,opacity:.2,duration:.9,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 90%'}}));
+
+ /* session clock */
+ const ck=$('#ck');
+ $$('.ent').forEach(en=>{
+  ScrollTrigger.create({trigger:en,start:'top 60%',end:'bottom 60%',onToggle:s=>{if(s.isActive){ck.textContent=en.dataset.t;gsap.fromTo(ck,{y:-10,opacity:.3},{y:0,opacity:1,duration:.35})}en.style.opacity=s.isActive?1:.45}});
+  en.style.opacity=.45;en.style.transition='opacity .3s';
+ });
+ gsap.to('#pg',{scaleX:1,ease:'none',scrollTrigger:{trigger:'#lg',start:'top 60%',end:'bottom 60%',scrub:true}});
+
+ /* tools pills pop */
+ gsap.from('.tools .t',{scale:.7,opacity:.3,stagger:.06,duration:.5,ease:'back.out(2)',scrollTrigger:{trigger:'.tools',start:'top 75%'}});
+
+ /* dock enters, rotating placeholder */
+ gsap.from('.dock',{y:120,duration:.9,delay:1.2,ease:'power3.out'});
+ const ph=['lihat proyek','gimana cara kerjamu?','pakai tools apa?','mau ngajak kerja sama'];let pi=0;
+ setInterval(()=>{if(document.activeElement!==$('#q')){pi=(pi+1)%ph.length;$('#q').placeholder='Tanya apa saja… misal “'+ph[pi]+'”'}},3200);
+}
+}
+</script>
+</body>
+</html>
