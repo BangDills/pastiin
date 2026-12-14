@@ -5,7 +5,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    branch: impor-csv
+    branch: main
     buildCommand: npm install
     startCommand: node server.js
     healthCheckPath: /api/status
